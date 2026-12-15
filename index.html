@@ -74,7 +74,7 @@ function core(i,print=false){
 }
 const quick=[4,8,13,19,20,23,27,32,35,37,43,52,55,58,50],count=(a,m)=>a.filter(k=>st.marks[k]===m).length,keys=()=>Object.keys(st.marks);
 function update(){let a=keys(),r=count(a,2),g=count(a,1);if($('stats'))$('stats').innerHTML='<b>외웠음 '+g+' / 140</b> · 다시 볼 항목 '+r+'개<div class="meter"><i style="width:'+g/1.4+'%"></i></div>';if($('reviewN'))$('reviewN').textContent=r}
-function go(n){if(page===6){if(fast.since)fastToggle();st=longState;}if(n===5)return drawPlan();document.body.classList.remove('isPlan');page=n;$('tabs').innerHTML=btn('← 학습 이어가기','go(5)','planReturn')+tabs.map((t,i)=>btn(t+(i===4?' <span id="reviewN"></span>':''),'go('+i+')',n===i?'on':'')).join('');$('main').innerHTML=[home,study,deck,exam,review][n]();update();if(n===2&&mode==='list')renderCards();if(n===3)examBody();drawClock();window.scrollTo(0,0)}
+function go(n){if(page===6){if(fast.since)fastToggle();st=longState;E.length=80;criteria.length=80;}if(n===5)return drawPlan();document.body.classList.remove('isPlan');page=n;$('tabs').innerHTML=btn('← 학습 이어가기','go(5)','planReturn')+tabs.map((t,i)=>btn(t+(i===4?' <span id="reviewN"></span>':''),'go('+i+')',n===i?'on':'')).join('');$('main').innerHTML=[home,study,deck,exam,review][n]();update();if(n===2&&mode==='list')renderCards();if(n===3)examBody();drawClock();window.scrollTo(0,0)}
 function home(){return `<div class="hero"><div class="map"><div>LWR <b>Zr alloys</b><small>Neutron economy</small></div><div>MSR <b>Hastelloy-N</b><small>Salt chemistry</small></div><div>SFR <b>HT9</b><small>Neutron dose</small></div></div><div class="eyebrow">FINAL REVIEW &nbsp; / &nbsp; 09 — 13</div><h1>영어로 짧게 답하는<br><em>원자력재료 기말 대비</em></h1><p>원자로 환경이 달라지면 어떤 재료를 고르고, 무엇이 수명을 제한할까?</p><div class="actions">${btn('15분 벼락치기 →','quickStart()','primary')}${btn('핵심 요약부터','week=0;go(1)')}</div></div>
 <div class="grid three">${[['핵심 요약','원본 도식 10개','노형별로 재료와 손상을 연결하세요.','그림으로 복습','go(1)'],['한영 암기 카드','60개','영어 용어를 보고 두 문장으로 설명하세요.','카드 열기','openCards()'],['실전 예상문제','4회 · 80문항','영어로 답하고 즉시 채점이나 AI 검토를 이용하세요.','모의고사 · 채점','go(3)']].map(r=>'<div class="box"><span class="eyebrow">'+r[0]+'</span><strong>'+r[1]+'</strong><p class="muted">'+r[2]+'</p>'+btn(r[3],r[4])+'</div>').join('')}</div>
 <div class="panel"><div id="stats"></div><div class="actions">${btn('오답 복습','go(4)')}${btn('무작위 10개','randomTen()')}</div></div>
@@ -115,7 +115,7 @@ function toggleAns(b){document.querySelectorAll('.sol').forEach(el=>el.open=b)}
 function examBody(){ $('gradingGuide').innerHTML=guide();let qs=E.filter(d=>Math.floor(d.i/20)===st.set&&(!only||String(d.level)===only));$('examBody').innerHTML=qs.map(d=>question(d)).join('')+'<div class="actions">'+btn('맨 위로','scrollTo(0,0)')+btn('오답 확인','go(4)')+(st.set<3?btn('다음 회차 →','st.set++;only=\'\';save();go(3)','primary'):'')+'</div>'}
 const wrong=()=>keys().filter(k=>st.marks[k]===2);
 function review(){let a=wrong();return intro('REVIEW','오답 노트','직접 표시한 항목과 채점에서 보완이 필요한 답안입니다. 외웠음을 누르면 목록에서 빠집니다.')+'<div class="panel"><div id="stats"></div><div class="actions">'+(a.length?btn('오답 카드로 복습','start(wrong())','primary')+btn('오답 섞기','start(shuffle(wrong()))'):btn('카드로 연습','openCards()','primary'))+btn('모의고사','go(3)')+'</div></div>'+(a.map(k=>k[0]==='c'?card(C[+k.slice(1)],true):question(E[+k.slice(1)],true)).join('')||tip('다시 볼 항목이 없습니다. 카드나 문제의 모범답안을 펼쳐 ‘다시 보기’를 누르면 여기에 모입니다.'))+'<details><summary>학습 기록 관리</summary><div class="actions">'+btn('저장한 답안 및 평가 삭제','resetAll()')+'</div></details>'}
-function resetAll(){if(confirm('전체 과정의 진도와 답안만 지웁니다. 85분 코스는 유지합니다. 계속할까요?')){st=longState={marks:{},draft:{},set:0,results:{}};save();go(5)}}
+function resetAll(){if(confirm('전체 과정의 진도와 답안만 지웁니다. 60분 코스는 유지합니다. 계속할까요?')){st=longState={marks:{},draft:{},set:0,results:{}};save();go(5)}}
 async function printPack(i){paper(i);await Promise.all([...document.querySelectorAll("#paper img")].map(im=>im.decode()));window.print()}
 function paper(type){
  let pp=[],label=['핵심 개념 · 중요도 3/3','한영 핵심 용어와 원리 · 60','예상문제와 해설 · 80'][type];
@@ -136,7 +136,7 @@ const rawScore=(i,text)=>{
  const s=norm(text),[rules,reverse]=criteria[i];
  const matches=rules.map(r=>r[2].split('&').every(re=>testPattern(re,s)));
  const reversed=testPattern(reverse,s)||s===norm(E[i].q)||s===norm(E[i].k);
- const uncertain=/not (a |an )?(good|excellent|high|low|prefer|absor|weak|efficien|strong)|doesnt (absorb|transfer|conduct)|not true|is false|incorrect|wrong answer|틀린 답/.test(s)||(!reversed&&/\b(neither|never|not|dont|doesnt|isnt|cannot|cant|no)\b|않|아니|아님|없/.test(s)&&![0,10,21,22,25,30,32,40,50,54,55,60,66,69,72,79].includes(i));
+ const uncertain=/not (a |an )?(good|excellent|high|low|prefer|absor|weak|efficien|strong)|doesnt (absorb|transfer|conduct)|not true|is false|incorrect|wrong answer|틀린 답/.test(s)||(!reversed&&/\b(neither|never|not|dont|doesnt|isnt|cannot|cant|no)\b|않|아니|아님|없/.test(s)&&![0,10,21,22,25,30,32,40,50,54,55,60,66,69,72,79,86].includes(i));
  return {matches,reversed,uncertain};
 };
 const displayedQs=()=>E.filter(d=>Math.floor(d.i/20)===st.set&&(!only||String(d.level)===only));
@@ -348,7 +348,7 @@ function planContent(){
  return id[0]==='s'?planLesson(i):id[0]==='c'||progressState().again?planCard(id):planQuestion(i)
 }
 function drawPlan(){
- page=5;document.body.classList.add('isPlan');$('tabs').innerHTML=planTop()+btn('85분 코스','drawFast()','libLink')+btn('자료 모음','go(0)','libLink');
+ page=5;document.body.classList.add('isPlan');$('tabs').innerHTML=planTop()+btn('60분 코스','drawFast()','libLink')+btn('자료 모음','go(0)','libLink');
  $('main').innerHTML='<div id="planContent">'+planContent()+'</div>'+planOutline();
  save();window.scrollTo(0,0)
 }
@@ -356,40 +356,14 @@ function drawPlan(){
 
 function maskTerms(b){const hide=$('planContent').classList.toggle('conceal');b.textContent=hide?'영어 표현 다시 보기':'영어 표현 가리기';b.setAttribute('aria-pressed',String(hide))}
 
-const sprintIDs=[18,10,11,38,13,14,15,19,16,78,79,39];
-const brief=[
-['세 원자로의 재료와 열이 이동하는 길','W09 6–12 · W13 9',[
-['LWR / MSR / SFR','경수로(LWR)는 중성자를 적게 흡수하는 Zr을 쓴다. 용융염로(MSR)는 염에 잘 견디는 Hastelloy-N을 쓴다. 소듐냉각고속로(SFR)의 노심은 조사량이 커서 잘 부풀지 않는 HT9가 유리하다.','LWRs need low neutron absorption, MSRs need corrosion resistance, and SFRs need swelling resistance.'],
-['왜 2차 소듐을 한 번 더 거칠까?','소듐은 물과 만나면 격렬하게 반응한다. 증기발생기 관이 샐 때 어느 소듐이 물과 만나는지가 중요하다.','The secondary loop carries heat to the steam generator. If a tube leaks, water reacts with secondary sodium, not radioactive primary sodium.'],
-['액체연료 MSR도 같은 점은?','SFR에서는 2차 소듐이, 액체연료 MSR에서는 별도의 냉각염이 증기발생기로 열을 운반한다. 그래서 두 설계 모두 노심을 지난 방사성 액체를 증기발생기로 보낼 필요가 없다.','Both reactors use a separate coolant to carry heat to the steam generator. The radioactive fluid stays in the primary loop.']
-],0],
-['Hastelloy-N과 입계 손상','W10 4–12, 15 · W11 8',[
-['Ni · Mo · Cr','Ni는 불화물로 잘 변하지 않는 바탕 금속이다. Mo는 Ni 속에 녹아 강도를 높인다. Cr은 고온 공기에 닿는 배관 외면을 보호하지만, 배관 안쪽에서는 염에 녹아 나가므로 소량만 쓴다.','Ni resists fluorination. Mo provides solid-solution strengthening. Cr protects the air side but dissolves on the salt side.'],
-['Why can small mass loss be serious?','입계는 금속 안에서 결정과 결정이 만나는 경계다. Cr은 이 경계를 따라 표면으로 빨리 이동한다. 좁은 입계를 따라 깊이 Cr이 빠지면 질량 손실이 작아도 균열이 생기기 쉽다.','Fast diffusion along grain boundaries causes deep local Cr depletion and reduces ductility.'],
-['Cr은 나가고, Te는 들어오고, He는 내부에서 생긴다','Cr은 합금에서 빠져나와 염에 녹는다. 핵분열로 생긴 Te는 염에서 입계로 들어와 금속을 취약하게 한다. He는 합금 안에서 중성자가 B·Ni와 반응해 생긴 뒤 입계에 모인다.','Cr leaves the alloy. Te arrives from the salt. Neutron reactions produce He inside the alloy.']
-],2],
-['연료염의 산화환원과 흑연 수명','W11 5–12',[
-['Why is there a redox window?','UF₄/UF₃가 높으면 염이 Cr을 산화해 CrF₂로 녹여 내고 Te 균열도 심해진다. 비가 너무 낮으면 금속 우라늄이 생겨 구조재와 합금을 만들거나 흑연과 반응한다.','A high ratio promotes Cr loss and Te cracking. An excessively low ratio can produce metallic uranium.'],
-['Purification vs. redox control','정제는 운전 전에 수분 등 불순물을 줄인다. 핵분열이 진행되면 염의 산화성이 다시 높아지므로 운전 중에도 이 비를 조절한다. 같은 온도와 Cr 활동도에서 비의 제곱에 비례하는 것은 평형 CrF₂ 농도다.','Purification removes initial impurities. Redox control offsets the oxidizing effect of fission during operation.'],
-['Graphite turnaround','중성자 조사로 수축하던 흑연이 가장 작아지고 팽창으로 돌아서는 지점이다. 그 뒤 균열이 자라므로 원래 부피를 회복할 무렵에도 강도는 회복되지 않는다.','Turnaround is the minimum volume. Cracks grow as graphite swells back toward its original volume.']
-],5],
-['공공은 왜 남고, 어떤 강이 덜 부풀까?','W12 6–10 · W13 5',[
-['Dislocation bias → void swelling','원자가 밀려나면 빈자리(공공)와 틈에 낀 원자(격자간 원자)가 한 쌍 생긴다. 전위라는 선 모양 결함은 격자간 원자를 더 잘 흡수한다. 그래서 남은 공공이 모여 공동을 만들고 금속 부피가 커진다.','Dislocations preferentially absorb interstitials. Excess vacancies cluster into voids, increasing volume without increasing mass.'],
-['316 / D9 / HT9','316은 팽윤이 일찍 시작한다. D9는 주로 시작을 늦춘다. HT9는 시작도 늦고 그 뒤 기울기도 작다. 전위의 흡수 편향이 약하고 내부 경계에서 결함이 많이 사라지기 때문이다.','D9 delays the onset of swelling. HT9 also lowers the steady-state swelling rate.'],
-['Why ODS?','HT9 같은 F/M강은 저온 조사 후 연성에서 취성으로 바뀌는 온도(DBTT)가 올라가 깨지기 쉬워진다. 고온에서는 장시간 힘을 받으면 변형되기 쉽다. ODS강의 미세 산화물이 전위와 입계의 이동을 막아 고온 변형을 늦춘다.','F/M steels resist swelling but lose creep strength at high temperatures. Fine oxides in ODS steels slow creep.']
-],7],
-['소듐 부식과 연료핀 수명','W12 11–13 · W13 3–7',[
-['Cold trap / carbon transfer','소듐을 식히면 산소가 Na₂O로 석출돼 부식이 줄어든다. 탄소는 소듐을 통해 활동도가 높은 저합금 페라이트강에서 낮은 오스테나이트강으로 이동한다. 주는 쪽은 강도, 받는 쪽은 연성이 떨어진다.','Decarburization lowers strength. Carburization lowers ductility.'],
-['Swelling / creep · bowing / dilation','팽윤은 외부 응력 없이도 생기는 부피 증가다. 조사크리프는 응력이 걸린 상태에서 전위가 조사 결함을 흡수해 이동하며 쌓이는 변형이다. 덕트 양면의 팽윤 차이는 전체를 휘게 하고, 내압과 조사크리프는 면을 부풀린다.','Unequal swelling causes bowing. Internal sodium pressure and irradiation creep cause dilation.'],
-['Creep rupture / FCCI','핵분열기체가 쌓이면 내압이 올라 피복관을 둘레 방향으로 당긴다. 고온에서 변형이 누적되면 파단한다. 연료와 피복관 사이의 화학 반응(FCCI)도 관을 손상시킨다. MOX에서는 산소와 Cs·Te가 내벽을 얇게 만든다. 금속연료에서는 잘 깨지는 층과 낮은 온도에서 녹는 혼합물이 문제다.','In metallic fuel, lanthanides form brittle layers. Uranium and iron can form a low-melting eutectic.']
-],9]];
-const skimKey='fnm-last-85-v1';let longState=st;
+const sprintIDs=[80,81,82,83,84,85,86,87],coreQs=[{"i":80,"w":"13","src":"W13  9","level":2,"q":"How does the reactor environment guide material selection in LWRs, MSRs and SFRs?","k":"LWR·MSR·SFR은 왜 재료를 고르는 기준이 다른가?","a":"LWR cladding must absorb few neutrons. MSR structures must resist salt corrosion, while SFR core materials must resist swelling under intense irradiation.","t":"LWR 피복관은 중성자를 적게 흡수해야 한다. MSR 구조재는 염 부식에, SFR 노심 재료는 강한 중성자 조사에 따른 팽윤에 견뎌야 한다.","tip":"세 노형을 같은 기준으로 비교한다. 무엇이 재료 선택을 가장 크게 제한하는지 하나씩 쓰면 된다."},{"i":81,"w":"9","src":"W09  11","level":2,"q":"How does fuel form change what structures are exposed to in salt-cooled reactors?","k":"연료를 염에 녹여 쓸 때와 고체로 쓸 때 구조재가 접하는 물질은 어떻게 달라지는가?","a":"Liquid fuel salt carries fission products through the loop. Solid fuel retains most of them, so structures mainly contact the coolant salt.","t":"액체연료형에서는 연료염이 핵분열생성물을 배관까지 운반한다. 고체연료형에서는 생성물 대부분이 연료 안에 남아 구조재가 주로 냉각염과 접촉한다.","tip":"핵분열생성물이 연료 속에 남는지, 냉각재와 함께 이동하는지가 차이를 만든다."},{"i":82,"w":"10","src":"W10  4–7","level":1,"q":"Why is Hastelloy-N suitable for high-temperature fluoride salt service?","k":"Hastelloy-N은 왜 고온의 불화물염 환경에 적합한가?","a":"Its nickel base resists attack by fluoride salt. Molybdenum strengthens the alloy so it resists slow deformation under load at high temperatures.","t":"바탕 금속인 니켈은 불화물염에 잘 견딘다. 몰리브데넘은 합금을 강화해 고온에서 힘을 오래 받아도 변형이 천천히 진행되게 한다.","tip":"재료가 갖춰야 할 두 성질은 내식성과 고온 강도다. 장시간 힘을 받아 생기는 느린 변형을 creep이라고 한다."},{"i":83,"w":"10","src":"W10  9–12","level":1,"q":"Why can small average mass loss hide severe damage in an MSR alloy?","k":"MSR 합금에서 전체 질량 손실이 작아도 심한 손상이 생길 수 있는 이유는?","a":"Chromium moves rapidly along grain boundaries to the surface. Deep local depletion weakens these boundaries and makes cracking easier, even when little mass is lost.","t":"크롬은 결정 사이의 경계인 입계를 따라 표면으로 빨리 이동한다. 좁은 입계를 따라 깊이 크롬이 빠지면 질량 손실이 작아도 균열이 쉽게 생긴다.","tip":"평균값은 손상이 어디에 집중됐는지 보여 주지 않는다. 전체 질량과 함께 가장 깊은 손상 부위도 봐야 한다."},{"i":84,"w":"12","src":"W12  6","level":1,"q":"How does dislocation bias lead to void swelling?","k":"전위 편향은 어떻게 공동 팽윤으로 이어지는가?","a":"Dislocations absorb interstitials more readily than vacancies. Excess vacancies cluster into voids, increasing the volume of the metal.","t":"전위는 빈자리인 공공보다 틈에 끼인 격자간 원자를 더 잘 흡수한다. 남은 공공이 모여 공동을 만들면서 금속의 부피가 커진다.","tip":"처음에는 두 결함이 같은 수로 생긴다. 전위가 한쪽을 더 잘 흡수하기 때문에 남는 수가 달라진다."},{"i":85,"w":"12","src":"W12  7–10","level":2,"q":"Why use ferritic-martensitic steels instead of austenitic steels in high-dose SFR components? Give one drawback.","k":"SFR 고선량 부품에 오스테나이트강 대신 F/M강을 쓰는 이유와 단점 한 가지는?","a":"F/M steels swell less than austenitic steels, so components retain their shape longer. A drawback is lower creep strength at high temperatures.","t":"F/M강은 오스테나이트강보다 덜 부풀어 부품의 형상이 오래 유지된다. 단점은 고온에서 크리프에 견디는 강도가 낮다는 점이다.","tip":"장점은 팽윤 저항이다. 단점은 고온 크리프 강도 저하 또는 저온 조사 후 취화 중 하나만 설명해도 된다."},{"i":86,"w":"13","src":"W13  3","level":2,"q":"How does irradiation creep differ from void swelling?","k":"조사크리프와 공동 팽윤은 어떤 점이 다른가?","a":"Irradiation creep is gradual deformation under stress during irradiation. Void swelling is a volume increase caused by vacancy clusters, even without applied stress.","t":"조사크리프는 조사받는 재료가 응력 아래에서 서서히 변형되는 현상이다. 공동 팽윤은 외부 응력이 없어도 공공이 모여 부피가 커지는 현상이다.","tip":"두 현상 모두 조사로 생긴 결함과 관련된다. 응력이 꼭 필요한지, 형상이 바뀌는지 부피가 늘어나는지를 비교한다."},{"i":87,"w":"13","src":"W13  6","level":2,"q":"How do pressure conditions affect cladding in a PWR and an SFR?","k":"PWR과 SFR에서 압력 조건이 피복관에 미치는 영향은 어떻게 다른가?","a":"High coolant pressure pushes PWR cladding inward. In an SFR, fission gas pushes the cladding outward, causing creep that may lead to rupture.","t":"PWR에서는 높은 냉각재 압력이 피복관을 안으로 누른다. SFR에서는 핵분열기체가 피복관을 밖으로 밀어 크리프가 쌓이면 파단될 수 있다.","tip":"피복관은 연료를 감싸는 관이다. 강의 사례에서는 PWR은 외부 물의 압력, SFR은 내부 기체의 압력이 중요하다."}],coreRules=[[[["LWR의 낮은 중성자 흡수","LWRs require low neutron absorption","lwr|경수로&neutron|중성자&absor|econom|capture|흡수|경제|절약"],["MSR의 내식성","MSR materials must resist salt corrosion","msr|용융염로&corro|chemistry|compatib|부식|화학|내식|양립"],["SFR의 치수 안정성","SFR steels need swelling resistance","sfr|소듐냉각고속로&swell|dimension|shape|팽윤|치수|형상"]],""],[[["액체형에서 생성물 순환","Liquid fuel salt carries fission products through the loop","liquid|fuel salt|dissolv|연료염|액체&fission product|핵분열생성물|핵분열 생성물&carr|flow|circulat|travel|transport|expos|이동|운반|흐|노출|순환"],["고체형에서 생성물 보유","Solid fuel retains most fission products","solid|고체&retain|stay|trap|inside|contain|keep|hold|remain|남|갇|가두|보유|머물"]],""],[[["불화물염에 대한 내식성","The alloy resists salt corrosion","salt|fluor|염|불화&resist|corro|stable|attack|compatib|내식|부식|안정|견|강하"],["고온 강도와 크리프 저항","The alloy retains strength at high temperature","creep|deform|high temp|크리프|고온|변형&resist|strength|strong|slow|강도|강화|강하|저항|느|천천|견"]],""],[[["입계에 집중되는 국부 손상","Damage is concentrated along grain boundaries","grain boundar|intergranular|입계|결정 사이&deep|local|fast|rapid|deplet|diffus|concentrat|깊|집중|국부|확산|빠|고갈"],["약화 또는 균열 위험","The damage promotes cracking","weak|crack|ductil|brittle|strength|약|균열|연성|취|강도"]],""],[[["격자간 원자 우선 흡수","Dislocations preferentially absorb interstitials","interstitial|격자간&prefer|more|faster|better|bias|우선|더 잘|편향"],["공공이 모여 공동 형성","Vacancies cluster into voids","vacanc|공공&cluster|void|cavit|aggregat|공동|모이|모여|뭉"],["부피 증가","The metal increases in volume","volume|swell|expand|팽윤|체적|부피"]],"prefer\\w* (absorb\\w* )?vacanc|vacanc\\w* more readily|공공을 더 잘"],[[["더 작은 팽윤 또는 형상 유지","F/M steels resist swelling better","swell|shape|dimensional|팽윤|부풀|형상|치수&less|lower|low|resist|better|retain|stable|keep|덜|낮|강|유지|작|안정"],["고온 크리프 한계 또는 저온 취화","F/M steels have a creep limit or low-temperature embrittlement","creep|embritt|brittle|dbtt|크리프|취화|취성|잘 깨"]],""],[[["조사크리프의 응력 의존성","Irradiation creep is gradual deformation under stress","creep|크리프&stress|load|응력|힘&deform|strain|shape|변형|모양"],["공공 집합에 따른 부피 증가","Vacancy clusters cause volume increase","vacanc|void|공공|공동&volume|expand|부피|체적"],["팽윤은 외부 응력 없이도 가능","Swelling can occur without applied stress","without|no |does not|independent|필요 없|없어|무관|필요하지"]],"swelling requires applied stress|creep requires no stress"],[[["PWR 냉각재 외압","PWR cladding is compressed by external coolant pressure","pwr|가압경수로&inward|outside|external|compress|안으로|안쪽|외압|누른"],["SFR 기체 내압","Fission gas pushes SFR cladding outward","sfr|고속로&outward|inside|internal|밖으로|바깥|내압&gas|기체|가스"],["고온 크리프 손상","Gas pressure drives creep in SFR cladding","creep|rupture|크리프|파단"]],"pwr.{0,20}outward|sfr.{0,20}inward"]],brief=[["원자로가 바뀌면 왜 재료도 바뀔까?","W13 9–10",[["경수로 · LWR","연료를 감싼 관이 중성자를 많이 흡수하면 연쇄반응에 쓸 중성자가 줄어든다. 그래서 중성자를 적게 흡수하는 지르코늄 합금을 쓴다.","Low neutron absorption → zirconium alloys"],["용융염로 · MSR","구조재가 고온의 액체 염과 오래 접촉한다. 따라서 염에 잘 견디고 높은 온도에서 강도를 유지하는 합금이 필요하다.","Salt corrosion and high temperature → Hastelloy-N"],["소듐냉각고속로 · SFR","고속중성자가 금속의 원자를 제자리에서 밀어낸다. 부품이 부풀면 서로 밀어내므로, 노심에는 모양을 잘 유지하는 강재가 필요하다.","High neutron dose → swelling-resistant steels"]],0],["어디에 연료가 있고, 무엇이 배관을 지나갈까?","W09 9–11 · W10 4–7",[["액체연료형","연료를 염에 녹이면 연료염 자체가 열을 운반한다. 연료가 분열하면서 생긴 물질도 함께 이동하므로 노심 밖의 배관과 열교환기까지 영향을 받는다.","Fuel salt carries fission products through the loop."],["고체연료 염냉각형","고체연료가 핵분열생성물 대부분을 가둔다. 배관에는 주로 냉각염이 흐르므로 염 자체에 얼마나 잘 견디는지가 중요하다.","Solid fuel retains most fission products."],["재료를 고르는 두 조건","고온의 염과 오래 접촉하는 배관은 잘 부식되지 않아야 하고, 하중을 오래 받아도 쉽게 변형되지 않아야 한다. Hastelloy-N은 이 두 성질을 함께 고려한 합금이다.","Hastelloy-N combines corrosion resistance with high-temperature strength."]],1],["부식량이 작아도 왜 재료가 약해질까?","W10 8–12 · W11 6–7",[["선택적 부식 · selective depletion","합금 전체가 고르게 깎이기보다 특정 성분이 먼저 빠져나가는 현상이다. 강의의 대표 사례는 염과 닿는 합금 표면에서 크롬이 먼저 줄어드는 것이다.","The salt removes chromium more readily than other alloying elements."],["입계 공격 · intergranular attack","입계는 결정끼리 만나는 경계다. 이 경계를 따라 원자가 빨리 이동하면 좁고 깊은 손상이 생긴다. 질량이 조금만 줄어도 그곳에서 균열이 시작될 수 있다.","Small average mass loss can hide deep local damage."],["부식을 줄이는 두 방법","잘 견디는 합금을 고르고, 운전 중에도 염이 금속을 지나치게 산화하지 않도록 관리한다. 같은 합금도 주변 염의 상태에 따라 부식 정도가 달라진다.","Both alloy selection and salt chemistry matter."]],2],["조사받은 금속은 왜 부풀까?","W12 6–10 · W13 5",[["결함이 생긴다","중성자가 원자를 제자리에서 밀어내면 빈자리인 공공과 틈에 끼인 격자간 원자가 한 쌍 생긴다.","A vacancy is an empty site. An interstitial is an atom between regular sites."],["공공이 더 많이 남는다","전위는 결정 안의 선 모양 결함이다. 전위가 격자간 원자를 더 잘 흡수하는 현상을 전위 편향이라고 한다. 남은 공공들이 모여 빈 공간을 키우면 금속이 부푼다.","Dislocation bias leaves excess vacancies that form voids."],["재료 선택에는 대가가 따른다","페라이트-마르텐사이트강(F/M강)은 오스테나이트강보다 팽윤이 작지만 고온에서는 장시간 하중에 약하다. 이 약점을 보완하려고 ODS강에는 변형을 방해하는 미세한 산화물 입자를 넣는다.","F/M steels resist swelling. ODS particles improve creep strength."]],7],["부피가 커지는 것과 힘을 받아 늘어나는 것","W13 3–6",[["팽윤과 크리프","팽윤은 외부에서 힘을 가하지 않아도 빈 공간이 커져 부피가 증가하는 현상이다. 크리프는 힘이 계속 작용할 때 시간이 지나면서 변형이 쌓이는 현상이다.","Swelling increases volume. Creep is time-dependent deformation under stress."],["부품에서는 어떻게 보일까?","연료 다발을 감싼 통의 한쪽이 더 부풀어 길어지면 통 전체가 휜다. 반면 내부 압력과 조사크리프가 함께 작용하면 평평한 면이 밖으로 불룩해진다.","Unequal swelling causes bowing. Internal pressure and irradiation creep cause dilation."],["피복관은 어느 쪽에서 힘을 받을까?","가압경수로에서는 바깥의 고압수가 피복관을 안으로 누른다. SFR에서는 외부 압력이 낮아 안에 쌓인 핵분열기체가 관을 밖으로 민다. 고온에서 이 힘을 오래 받으면 결국 관이 터질 수 있다.","External pressure compresses PWR cladding. Internal gas pressure can cause creep rupture in SFR cladding."]],9]];
+const skimKey='fnm-core-60-v1';let longState=st;
 let fast={at:0,marks:{},draft:{},results:{},skips:{},elapsed:0,since:0,redo:[],seen:false};
 try{Object.assign(fast,JSON.parse(localStorage.getItem(skimKey)||'{}'))}catch{}
 function fastTime(){return fast.elapsed+(fast.since?Math.max(0,Date.now()-fast.since):0)}
 function fastClock(){
  if(!$('minutes'))return;
- const left=Math.max(0,5100-Math.floor(fastTime()/1000));
+ const left=Math.max(0,3600-Math.floor(fastTime()/1000));
  $('minutes').textContent=pad(Math.floor(left/60))+':'+pad(left%60);
 }
 function fastToggle(){
@@ -401,29 +375,20 @@ function fastBack(){return fast.at?btn('← 이전','fastStep(-1)','back'):''}
 function fastStep(n){
  if(!fast.since&&!fast.elapsed&&n>0)fast.since=Date.now();
  fast.at=Math.max(0,fast.at+n);fast.seen=false;
- if(fast.at===17&&n>0){
+ if(fast.at===13&&n>0){
   const weak=sprintIDs.filter(id=>fast.marks['e'+id]===2||!fast.results[id]||fast.results[id].state!==2);
-  fast.redo=[...new Set([...weak,15,13,19,39,10])].slice(0,5)
+  fast.redo=[...new Set([...weak,84,80,85,81,86])].slice(0,5)
  }
- if(fast.at>=22&&fast.since){fast.elapsed=fastTime();fast.since=0}
+ if(fast.at>=18&&fast.since){fast.elapsed=fastTime();fast.since=0}
  drawFast()
 }
-function loopLesson(){return `<p>목표는 노심에서 나온 열로 물을 끓여 증기를 만드는 것이다. 물을 끓이는 장치가 <b>증기발생기</b>다.</p>
-<div class="loopbox">
-<div class="loopline"><b>1차 소듐</b><span>노심을 지나며 뜨거워지고 방사성을 띤다.</span></div>
-<div class="loopwall">↓ 중간열교환기(IHX)의 벽을 통해 열만 전달</div>
-<div class="loopline"><b>2차 소듐</b><span>노심을 지나지 않는다. 열을 받아 증기발생기까지 운반한다.</span></div>
-<div class="loopwall">↓ 증기발생기의 관 벽을 통해 열만 전달</div>
-<div class="loopline"><b>물 → 증기</b><span>관 안의 물이 열을 받아 끓는다.</span></div></div>
-<p class="loopnote">두 소듐은 같은 물질이지만 서로 다른 길을 돈다. 위의 ↓는 열이 이동하는 방향이다.</p>`}
-function leakLesson(){return `<div class="leakBox"><div><b>2차 계통이 없다면</b> 노심을 지난 1차 소듐이 직접 물을 데운다. 관이 새면 물이 방사성 1차 소듐과 만난다.</div><div><b>2차 계통이 있으면</b> 증기발생기에는 2차 소듐만 온다. 관이 새도 물은 2차 소듐과 반응한다. 1차 소듐은 중간열교환기 벽 너머에 있다.</div></div><div class="label">시험용 영어 답안</div>`}
 function fastLesson(n){
  let [name,source,items,pic]=brief[n];
- return (n===0?'<div class="fastHead"><b>시험 직전 85분</b><p>핵심 15분 &nbsp; → &nbsp; 영어 서술형 60분 &nbsp; → &nbsp; 오답 10분</p><small>강의 마지막 정리와 주차별 핵심에서 선별한 연습입니다. 남는 시간은 이동과 시험 준비에 쓰세요.</small></div>':'')+
- '<div class="eyebrow">핵심 '+(n+1)+' / 5 &nbsp; · &nbsp; 3분 &nbsp; · &nbsp; '+source+'</div><h1>'+name+'</h1>'+
- items.map(([h,k,a],j)=>'<div class="fastItem"><h3>'+h+'</h3>'+(n===0&&j===1?loopLesson():'')+'<p>'+k+'</p>'+(n===0&&j===1?leakLesson():'')+'<div class="en">'+a+'</div></div>').join('')+
- '<details class="reference"><summary>강의 그림 확인</summary><div class="visuals">'+fig(pic)+(n===0?fig(1):'')+'</div></details>'+
- '<div class="planActions">'+fastBack()+btn(n===4?'12문제 시작 →':'다음 핵심 →','fastStep(1)','primary fastGo')+'</div>'+
+ return (n===0?'<div class="fastHead"><b>시험 직전 · 핵심 8문제</b><p>개념 10분 &nbsp; → &nbsp; 영어 서술형 40분 &nbsp; → &nbsp; 오답 10분</p><small>재료 선택 이유, 손상이 생기는 과정, 장단점 비교를 연습합니다. 문제당 작성 3분과 검토 2분을 쓰세요.</small></div>':'')+
+ '<div class="eyebrow">핵심 '+(n+1)+' / 5 &nbsp; · &nbsp; 2분 &nbsp; · &nbsp; '+source+'</div><h1>'+name+'</h1>'+
+ items.map(([h,k,a],j)=>'<div class="fastItem"><h3>'+h+'</h3>'+'<p>'+k+'</p>'+'<div class="en">'+a+'</div></div>').join('')+
+ '<details class="reference"><summary>강의 그림 확인</summary><div class="visuals">'+fig(pic)+'</div></details>'+
+ '<div class="planActions">'+fastBack()+btn(n===4?'8문제 시작 →':'다음 핵심 →','fastStep(1)','primary fastGo')+'</div>'+
  (n===0?'<div class="actions">'+btn('바로 문제 풀기','fast.at=4;fastStep(1)')+'</div>':'')
 }
 function fastCheck(i,graded){
@@ -435,12 +400,12 @@ function fastCheck(i,graded){
 }
 function fastSkip(i){fast.skips[i]=true;fast.marks['e'+i]=2;fastCheck(i,true);$('me'+i).innerHTML=markBtns('e'+i);document.querySelector('.sol').scrollIntoView({block:'nearest'})}
 function fastActions(i){
- return '<div class="planActions">'+fastBack()+((fast.results[i]||fast.skips[i])?btn(fast.at===16?'오답 복습 →':'다음 문제 →','fastStep(1)','primary fastGo'):btn('모르겠어요 · 해설 보기','fastSkip('+i+')','againNext'))+'</div>'
+ return '<div class="planActions">'+fastBack()+((fast.results[i]||fast.skips[i])?btn(fast.at===12?'오답 복습 →':'다음 문제 →','fastStep(1)','primary fastGo'):btn('모르겠어요 · 해설 보기','fastSkip('+i+')','againNext'))+'</div>'
 }
 function fastProblem(n){
  const i=sprintIDs[n],d=E[i],graded=fast.results[i]||fast.skips[i];
- let q=question(d).replace('SET '+(1+Math.floor(i/20))+' · '+pad(i%20+1),'문제 '+pad(n+1)+' / 12').replace('<details class="sol" ','<details class="sol" '+(graded?'open ':''));
- return '<div class="taskNote"><b>문제당 5분</b>원인 → 과정 → 결과를 영어 1~2문장으로 쓰세요. 작성 3분 · 채점과 보완 2분</div>'+q+'<div id="shortActions">'+fastActions(i)+'</div><p class="nextHint">자동 채점은 표현에 따라 틀릴 수 있습니다. 모범답안과 비교하세요.</p>'
+ let q=question(d).replace('SET '+(1+Math.floor(i/20))+' · '+pad(i%20+1),'문제 '+pad(n+1)+' / 8').replace('<details class="sol" ','<details class="sol" '+(graded?'open ':''));
+ return '<div class="taskNote"><b>문제당 5분</b>영어 한두 문장으로 설명하세요. 비교 문제는 같은 기준에서 두 사례를 대조하세요.</div>'+q+'<div id="shortActions">'+fastActions(i)+'</div><p class="nextHint">자동 채점은 표현에 따라 틀릴 수 있습니다. 모범답안과 비교하세요.</p>'
 }
 function fastReview(n){
  let i=fast.redo[n],d=E[i];
@@ -449,15 +414,15 @@ function fastReview(n){
 }
 function fastEnd(){
  const a=sprintIDs.filter(i=>fast.results[i]?.state===2).length;
- return '<div class="fastHead"><b>최종 복습 완료</b><p>즉시 채점 기준 정답 '+a+' / 12 · 보완 또는 미채점 '+(12-a)+'</p></div><h2>시험장에 들어가기 전</h2>'+['Cr leaves the alloy. Te enters grain boundaries. He forms inside.','D9 delays swelling. HT9 also lowers its rate.','Bowing bends the duct. Dilation bulges its faces.','MOX thins the wall. Metallic fuel can form brittle layers and a low-melting eutectic.'].map(x=>'<div class="fastItem"><div class="en">'+x+'</div></div>').join('')+
- '<details><summary>12문제 정답과 해설 다시 보기</summary>'+sprintIDs.map(i=>'<div class="fastItem"><b>'+E[i].q+'</b><p class="en">'+E[i].a+'</p><p>'+E[i].t+'</p></div>').join('')+'</details><div class="actions">'+fastBack()+btn('처음부터 다시 읽기','fast.at=0;fast.since=0;fast.elapsed=0;drawFast()')+'</div>'
+ return '<div class="fastHead"><b>최종 복습 완료</b><p>즉시 채점 기준 정답 '+a+' / 8 · 보완 또는 미채점 '+(8-a)+'</p></div><h2>시험장에 들어가기 전</h2>'+['LWR → neutron economy. MSR → salt chemistry. SFR → neutron dose.','Liquid fuel carries fission products. Solid fuel retains most of them.','F/M steels resist swelling but lose creep strength at high temperatures.','Swelling increases volume. Irradiation creep requires stress.'].map(x=>'<div class="fastItem"><div class="en">'+x+'</div></div>').join('')+
+ '<details><summary>8문제 정답과 해설 다시 보기</summary>'+sprintIDs.map(i=>'<div class="fastItem"><b>'+E[i].q+'</b><p class="en">'+E[i].a+'</p><p>'+E[i].t+'</p></div>').join('')+'</details><div class="actions">'+fastBack()+btn('처음부터 다시 읽기','fast.at=0;fast.since=0;fast.elapsed=0;drawFast()')+'</div>'
 }
 function drawFast(){
- st=fast;page=6;document.body.classList.add('isPlan');
- let n=fast.at,x=n<5?0:n<17?1:n<22?2:3;
- const pc=n<5?3*n:n<17?15+(n-5)*5:n<22?75+2*(n-17):85;
- $('tabs').innerHTML='<div class="track"><div class="row"><strong>'+['01 · 핵심 정리','02 · 영어 문제','03 · 오답 복습','학습 완료'][x]+'</strong><small id="minutes"></small></div><div class="meter" style="margin-top:5px"><i style="width:'+pc/85*100+'%"></i></div></div>'+(n<22?'<button id="pauseFast" class="libLink" onclick="fastToggle()">'+(fast.since?'일시정지':fast.elapsed?'계속':'타이머 시작')+'</button>':'')+btn('전체 과정','go(5)','libLink');
- $('main').innerHTML='<div id="sprint">'+(n<5?fastLesson(n):n<17?fastProblem(n-5):n<22?fastReview(n-17):fastEnd())+'</div><details class="outline"><summary>학습 순서와 남은 시간 활용법</summary><p class="ko">타이머는 시작 버튼을 누르거나 다음 단계로 넘어갈 때 시작합니다. 0분이 되어도 답안은 유지됩니다. 시험까지 남은 시간은 따로 확인하세요. 이 코스의 기록과 전체 과정 진도는 별도로 저장합니다.</p><div class="actions">'+btn('핵심 정리','fast.at=0;drawFast()')+btn('12문제 풀기','fast.at=4;fastStep(1)')+btn('10분 복습','fast.at=16;fastStep(1)')+'</div></details>';
+ st=fast;page=6;if(E.length===80){E.push(...coreQs);criteria.push(...coreRules)}document.body.classList.add('isPlan');
+ let n=fast.at,x=n<5?0:n<13?1:n<18?2:3;
+ const pc=n<5?2*n:n<13?10+(n-5)*5:n<18?50+2*(n-13):60;
+ $('tabs').innerHTML='<div class="track"><div class="row"><strong>'+['01 · 핵심 정리','02 · 영어 문제','03 · 오답 복습','학습 완료'][x]+'</strong><small id="minutes"></small></div><div class="meter" style="margin-top:5px"><i style="width:'+pc/60*100+'%"></i></div></div>'+(n<18?'<button id="pauseFast" class="libLink" onclick="fastToggle()">'+(fast.since?'일시정지':fast.elapsed?'계속':'타이머 시작')+'</button>':'')+btn('전체 과정','go(5)','libLink');
+ $('main').innerHTML='<div id="sprint">'+(n<5?fastLesson(n):n<13?fastProblem(n-5):n<18?fastReview(n-13):fastEnd())+'</div><details class="outline"><summary>학습 순서와 남은 시간 활용법</summary><p class="ko">타이머는 시작 버튼을 누르거나 다음 단계로 넘어갈 때 시작합니다. 0분이 되어도 답안은 유지됩니다. 시험까지 남은 시간은 따로 확인하세요. 이 코스의 기록과 전체 과정 진도는 별도로 저장합니다.</p><div class="actions">'+btn('핵심 정리','fast.at=0;drawFast()')+btn('8문제 풀기','fast.at=4;fastStep(1)')+btn('10분 복습','fast.at=12;fastStep(1)')+'</div></details>';
  fastClock();save();window.scrollTo(0,0)
 }
 
